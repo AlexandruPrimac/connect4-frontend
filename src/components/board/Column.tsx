@@ -10,7 +10,7 @@ export default function Column({
 }) {
     return (
         <div
-            className="flex flex-col gap-2 cursor-pointer active:scale-95"
+            className="flex flex-col gap-3 cursor-pointer hover:bg-blue-600/30 rounded-lg p-1 transition-all duration-200 active:scale-95"
             onClick={onClick}
         >
             {column.map((player, i) => (

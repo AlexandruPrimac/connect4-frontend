@@ -1,8 +1,10 @@
 import Board from "../components/board/Board";
+import PlayerProfile from "../components/PlayerProfile";
 import { useConnect4 } from "../hooks/useConnect4";
 import { useLocalGame } from "../hooks/useLocalGame";
 import { useState, useMemo } from "react";
 import { generateGameLink } from "../utils/sessionConfig";
+import { generateDiscriminator } from "../utils/playerUtils";
 
 export default function GamePage() {
     // Check if demo mode is enabled via URL parameter
@@ -78,8 +80,8 @@ export default function GamePage() {
 
     if (loading) {
         return (
-            <div className="flex flex-col items-center justify-center min-h-screen">
-                <div className="text-xl">Loading game...</div>
+            <div className="flex flex-col items-center justify-center min-h-screen bg-gray-900">
+                <div className="text-xl text-white">Loading game...</div>
             </div>
         );
     }
@@ -87,9 +89,9 @@ export default function GamePage() {
     // Show create game form if no game ID in URL
     if (!sessionConfig.gameId) {
         return (
-            <div className="flex flex-col items-center justify-center min-h-screen">
-                <div className="bg-white p-8 rounded-xl shadow-lg max-w-md w-full">
-                    <h2 className="text-3xl font-bold mb-6 text-center">Create New Game</h2>
+            <div className="flex flex-col items-center justify-center min-h-screen bg-gray-900">
+                <div className="bg-gray-800 p-8 rounded-xl shadow-lg max-w-md w-full border border-gray-700">
+                    <h2 className="text-3xl font-bold mb-6 text-center text-white">Create New Game</h2>
 
                     {!showCreateForm ? (
                         <button
@@ -101,24 +103,24 @@ export default function GamePage() {
                     ) : (
                         <form onSubmit={handleCreateGame} className="space-y-4">
                             <div>
-                                <label className="block text-sm font-medium mb-1">Player 1 Name</label>
+                                <label className="block text-sm font-medium mb-1 text-gray-300">Player 1 Name</label>
                                 <input
                                     type="text"
                                     value={player1Name}
                                     onChange={(e) => setPlayer1Name(e.target.value)}
                                     placeholder="Player 1"
-                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    className="w-full px-4 py-2 bg-gray-700 border border-gray-600 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                                 />
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium mb-1">Player 2 Name</label>
+                                <label className="block text-sm font-medium mb-1 text-gray-300">Player 2 Name</label>
                                 <input
                                     type="text"
                                     value={player2Name}
                                     onChange={(e) => setPlayer2Name(e.target.value)}
                                     placeholder="Player 2"
-                                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    className="w-full px-4 py-2 bg-gray-700 border border-gray-600 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                                 />
                             </div>
 
@@ -138,8 +140,8 @@ export default function GamePage() {
     // Show error if game failed to load
     if (error && !gameState) {
         return (
-            <div className="flex flex-col items-center justify-center min-h-screen">
-                <div className="bg-red-100 border border-red-400 text-red-700 px-6 py-4 rounded-lg">
+            <div className="flex flex-col items-center justify-center min-h-screen bg-gray-900">
+                <div className="bg-red-900 border border-red-600 text-red-200 px-6 py-4 rounded-lg">
                     <p className="font-bold">Error</p>
                     <p>{error}</p>
                 </div>
@@ -149,60 +151,107 @@ export default function GamePage() {
 
     if (!gameState) {
         return (
-            <div className="flex flex-col items-center justify-center min-h-screen">
-                <div className="text-xl">No game found</div>
+            <div className="flex flex-col items-center justify-center min-h-screen bg-gray-900">
+                <div className="text-xl text-white">No game found</div>
             </div>
         );
     }
 
+    const player1Discriminator = generateDiscriminator(gameState.player_1.id);
+    const player2Discriminator = generateDiscriminator(gameState.player_2.id);
+    const isPlayer1Turn = gameState.current_player === 1;
+    const isPlayer2Turn = gameState.current_player === 2;
+    const isPlayer1You = sessionConfig.myPlayerNumber === '1';
+    const isPlayer2You = sessionConfig.myPlayerNumber === '2';
+
     return (
-        <div className="flex flex-col items-center mt-10">
+        <div className="min-h-screen bg-gray-900 py-8 px-4">
             {isDemoMode && (
-                <div className="mb-4 bg-yellow-100 border border-yellow-400 text-yellow-800 px-4 py-3 rounded-lg">
-                    <p className="font-semibold">Demo Mode - Play locally to test the game!</p>
+                <div className="mb-4 bg-yellow-900 border border-yellow-600 text-yellow-200 px-4 py-3 rounded-lg max-w-4xl mx-auto">
+                    <p className="font-semibold text-center">Demo Mode - Play locally to test the game!</p>
                 </div>
             )}
 
-            <div className="mb-4 text-center">
-                <h2 className="text-3xl font-bold mb-2">{statusText}</h2>
-                <div className="text-sm text-gray-600">
-                    {!isDemoMode && <p>Game ID: {sessionConfig.gameId}</p>}
-                    {sessionConfig.myPlayerNumber && (
-                        <p>You are Player {sessionConfig.myPlayerNumber}</p>
+            <div className="max-w-7xl mx-auto">
+                {/* Header */}
+                <div className="text-center mb-8">
+                    <h1 className="text-4xl font-bold text-white mb-2">Connect 4</h1>
+                    {!isDemoMode && (
+                        <p className="text-gray-400 text-sm">Game ID: {sessionConfig.gameId}</p>
                     )}
                 </div>
-            </div>
 
-            {error && (
-                <div className="mb-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
-                    {error}
-                </div>
-            )}
-
-            <Board board={gameState.board} onColumnClick={handleColumnClick} />
-
-            <div className="mt-6 flex gap-4">
-                {isDemoMode ? (
-                    <button
-                        onClick={localGame.reset}
-                        className="px-5 py-3 bg-gray-700 text-white rounded-lg hover:bg-gray-800 font-semibold"
-                    >
-                        Reset Game
-                    </button>
-                ) : (
-                    sessionConfig.myPlayerNumber === '1' && !gameState.winner && !gameState.is_draw && (
-                        <button
-                            onClick={handleCopyLink}
-                            className="px-5 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 font-semibold"
-                        >
-                            {copySuccess ? 'Link Copied!' : 'Copy Link for Player 2'}
-                        </button>
-                    )
+                {error && (
+                    <div className="mb-4 bg-red-900 border border-red-600 text-red-200 px-4 py-3 rounded max-w-4xl mx-auto">
+                        {error}
+                    </div>
                 )}
-            </div>
 
-            <div className="mt-4 text-center text-sm text-gray-500">
-                <p>{gameState.player_1.name} (Red) vs {gameState.player_2.name} (Yellow)</p>
+                {/* Game Area */}
+                <div className="flex flex-col lg:flex-row items-center lg:items-start justify-center gap-8">
+                    {/* Player 1 Profile */}
+                    <div className="order-1 lg:order-1">
+                        <PlayerProfile
+                            name={gameState.player_1.name}
+                            discriminator={player1Discriminator}
+                            color="red"
+                            isActive={isPlayer1Turn && !gameState.winner && !gameState.is_draw}
+                            isYou={isPlayer1You}
+                        />
+                    </div>
+
+                    {/* Board */}
+                    <div className="order-3 lg:order-2">
+                        <Board board={gameState.board} onColumnClick={handleColumnClick} />
+                    </div>
+
+                    {/* Player 2 Profile */}
+                    <div className="order-2 lg:order-3">
+                        <PlayerProfile
+                            name={gameState.player_2.name}
+                            discriminator={player2Discriminator}
+                            color="yellow"
+                            isActive={isPlayer2Turn && !gameState.winner && !gameState.is_draw}
+                            isYou={isPlayer2You}
+                        />
+                    </div>
+                </div>
+
+                {/* Status Message */}
+                <div className="mt-8 text-center">
+                    <div className="text-2xl font-bold text-white mb-4">
+                        {gameState.winner ? (
+                            <span className={gameState.winner === 1 ? 'text-red-400' : 'text-yellow-400'}>
+                                {gameState.winner === 1 ? gameState.player_1.name : gameState.player_2.name} Wins!
+                            </span>
+                        ) : gameState.is_draw ? (
+                            <span className="text-gray-400">It's a Draw!</span>
+                        ) : (
+                            <span className="text-gray-300">{statusText}</span>
+                        )}
+                    </div>
+                </div>
+
+                {/* Action Buttons */}
+                <div className="mt-6 flex gap-4 justify-center">
+                    {isDemoMode ? (
+                        <button
+                            onClick={localGame.reset}
+                            className="px-6 py-3 bg-gray-700 text-white rounded-lg hover:bg-gray-600 font-semibold transition-colors"
+                        >
+                            Reset Game
+                        </button>
+                    ) : (
+                        sessionConfig.myPlayerNumber === '1' && !gameState.winner && !gameState.is_draw && (
+                            <button
+                                onClick={handleCopyLink}
+                                className="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 font-semibold transition-colors"
+                            >
+                                {copySuccess ? 'Link Copied!' : 'Copy Link for Player 2'}
+                            </button>
+                        )
+                    )}
+                </div>
             </div>
         </div>
     );

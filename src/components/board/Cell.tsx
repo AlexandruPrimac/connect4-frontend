@@ -1,10 +1,12 @@
 export default function Cell({ value }: { value: number }) {
-    const color =
-        value === 1 ? "bg-red-500"
-            : value === 2 ? "bg-yellow-400"
-                : "bg-gray-300";
+    const colorClasses =
+        value === 1
+            ? "bg-gradient-to-br from-red-400 to-red-600 shadow-lg shadow-red-500/50"
+            : value === 2
+            ? "bg-gradient-to-br from-yellow-300 to-yellow-500 shadow-lg shadow-yellow-500/50"
+            : "bg-gray-700 shadow-inner";
 
     return (
-        <div className={`w-14 h-14 rounded-full ${color} shadow-md`} />
+        <div className={`w-16 h-16 rounded-full ${colorClasses} transition-all duration-300`} />
     );
 }
