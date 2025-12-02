@@ -11,7 +11,10 @@ export interface SessionConfig {
 
 export function parseSessionFromUrl(): SessionConfig {
     const urlParams = new URLSearchParams(window.location.search);
-    const pathParts = window.location.pathname.split('/');
+    const pathParts = window.location.pathname.split('/').filter(Boolean);
+
+    console.log('Parsing URL:', window.location.href);
+    console.log('Path parts:', pathParts);
 
     // Platform parameters - matching spec format
     const myPlatformPlayerId = urlParams.get('playerId');
@@ -19,24 +22,37 @@ export function parseSessionFromUrl(): SessionConfig {
     const myToken = urlParams.get('token');
     const platformGameId = urlParams.get('gameId');
 
-    // Extract matchId from path: /games/{matchId}
-    const matchId = pathParts[pathParts.length - 1] || pathParts[pathParts.indexOf('games') + 1];
+    // Parse path: /game/{gameId}/{playerNumber}
+    let gameId: string | null = null;
+    let myPlayerNumber: string | null = null;
+
+    if (pathParts[0] === 'game' && pathParts.length >= 3) {
+        gameId = pathParts[1];
+        myPlayerNumber = pathParts[2];
+    }
 
     // Map side to player number for internal use (P1 -> 1, P2 -> 2)
-    const myPlayerNumber = mySide === 'P1' ? '1' : mySide === 'P2' ? '2' : urlParams.get('player');
+    if (!myPlayerNumber) {
+        myPlayerNumber = mySide === 'P1' ? '1' : mySide === 'P2' ? '2' : urlParams.get('player');
+    }
 
     // For backward compatibility - also check old format
-    const gameId = matchId || urlParams.get('sessionId') || urlParams.get('game');
+    if (!gameId) {
+        gameId = urlParams.get('sessionId') || urlParams.get('game');
+    }
+
+    console.log('Parsed gameId:', gameId);
+    console.log('Parsed playerNumber:', myPlayerNumber);
 
     return {
         gameId,
         myPlayerNumber,
-        myPlayerName: null, // Will be populated from game state
+        myPlayerName: null,
         myPlatformPlayerId,
         platformGameId,
         mySide,
         myToken,
-        matchId: matchId || gameId
+        matchId: gameId
     };
 }
 
@@ -45,6 +61,6 @@ export function getPlayerColor(playerNumber: string | null): string {
 }
 
 export function generateGameLink(gameId: string, playerNumber: number = 2): string {
-    const baseUrl = window.location.origin + window.location.pathname;
-    return `${baseUrl}?game=${gameId}&player=${playerNumber}`;
+    const baseUrl = window.location.origin;
+    return `${baseUrl}/game/${gameId}/${playerNumber}`;
 }

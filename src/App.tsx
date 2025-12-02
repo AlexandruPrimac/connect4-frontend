@@ -8,6 +8,7 @@ export default function App() {
             <Routes>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/game" element={<GamePage />} />
+                <Route path="/game/:gameId/:playerNumber" element={<GamePage />} />
             </Routes>
         </BrowserRouter>
     );

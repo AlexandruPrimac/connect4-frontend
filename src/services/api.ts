@@ -1,4 +1,4 @@
-export const API_BASE = window.location.origin;
+export const API_BASE = import.meta.env.VITE_API_URL || '';
 
 export async function apiGet<T>(endpoint: string): Promise<T> {
     const res = await fetch(`${API_BASE}${endpoint}`);

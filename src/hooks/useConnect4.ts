@@ -102,7 +102,7 @@ export function useConnect4() {
             setError(null);
 
             // Redirect to the game with player 1 assignment
-            window.location.href = `?game=${state.game_id}&player=1`;
+            window.location.href = `/game/${state.game_id}/1`;
         } catch (err) {
             const errorMessage = err instanceof Error ? err.message : 'Failed to create game';
             setError(errorMessage);
