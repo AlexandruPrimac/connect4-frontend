@@ -106,8 +106,8 @@ export function useLocalGame() {
         winner,
         is_draw: isDraw,
         status: getStatusText(),
-        player_1: { id: 'demo-player-1', name: 'Player 1' },
-        player_2: { id: 'demo-player-2', name: 'Player 2' },
+        player_1: { id: 'demo-player-1', name: 'Player 1', discriminator: '0001', pfpUrl: '' },
+        player_2: { id: 'demo-player-2', name: 'Player 2', discriminator: '0002', pfpUrl: '' },
         valid_moves: getValidMoves()
     };
 

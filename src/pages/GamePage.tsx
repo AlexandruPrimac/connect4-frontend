@@ -3,8 +3,6 @@ import PlayerProfile from "../components/PlayerProfile";
 import { useConnect4 } from "../hooks/useConnect4";
 import { useLocalGame } from "../hooks/useLocalGame";
 import { useState, useMemo } from "react";
-import { generateGameLink } from "../utils/sessionConfig";
-import { generateDiscriminator } from "../utils/playerUtils";
 
 export default function GamePage() {
     // Check if demo mode is enabled via URL parameter
@@ -32,7 +30,7 @@ export default function GamePage() {
             gameState: localGame.gameState,
             error: null,
             loading: false,
-            sessionConfig: { gameId: 'demo', myPlayerNumber: null, myPlayerName: null, myPlatformPlayerId: null, platformGameId: null, mySide: null, myToken: null, matchId: null },
+            sessionConfig: { gameId: 'demo', myPlayerNumber: null },
             isMyTurn: true,
             statusText: localGame.gameState.status,
             makeMove: async (col: number) => localGame.makeMove(col),
@@ -43,7 +41,6 @@ export default function GamePage() {
     const [showCreateForm, setShowCreateForm] = useState(false);
     const [player1Name, setPlayer1Name] = useState("");
     const [player2Name, setPlayer2Name] = useState("");
-    const [copySuccess, setCopySuccess] = useState(false);
 
     const handleColumnClick = async (col: number) => {
         if (!isMyTurn) return;
@@ -61,20 +58,6 @@ export default function GamePage() {
             await createGame(player1Name, player2Name);
         } catch (err) {
             console.error('Failed to create game:', err);
-        }
-    };
-
-    const handleCopyLink = async () => {
-        if (!sessionConfig.gameId) return;
-
-        const gameUrl = generateGameLink(sessionConfig.gameId, 2);
-
-        try {
-            await navigator.clipboard.writeText(gameUrl);
-            setCopySuccess(true);
-            setTimeout(() => setCopySuccess(false), 2000);
-        } catch (err) {
-            console.error('Failed to copy link:', err);
         }
     };
 
@@ -157,8 +140,6 @@ export default function GamePage() {
         );
     }
 
-    const player1Discriminator = generateDiscriminator(gameState.player_1.id);
-    const player2Discriminator = generateDiscriminator(gameState.player_2.id);
     const isPlayer1Turn = gameState.current_player === 1;
     const isPlayer2Turn = gameState.current_player === 2;
     const isPlayer1You = sessionConfig.myPlayerNumber === '1';
@@ -193,10 +174,11 @@ export default function GamePage() {
                     <div className="order-1 lg:order-1">
                         <PlayerProfile
                             name={gameState.player_1.name}
-                            discriminator={player1Discriminator}
+                            discriminator={gameState.player_1.discriminator}
                             color="red"
                             isActive={isPlayer1Turn && !gameState.winner && !gameState.is_draw}
-                            isYou={isPlayer1You}
+                            isYourTurn={isPlayer1You && isPlayer1Turn}
+                            pfpUrl={gameState.player_1.pfpUrl}
                         />
                     </div>
 
@@ -209,10 +191,11 @@ export default function GamePage() {
                     <div className="order-2 lg:order-3">
                         <PlayerProfile
                             name={gameState.player_2.name}
-                            discriminator={player2Discriminator}
+                            discriminator={gameState.player_2.discriminator}
                             color="yellow"
                             isActive={isPlayer2Turn && !gameState.winner && !gameState.is_draw}
-                            isYou={isPlayer2You}
+                            isYourTurn={isPlayer2You && isPlayer2Turn}
+                            pfpUrl={gameState.player_2.pfpUrl}
                         />
                     </div>
                 </div>
@@ -234,22 +217,13 @@ export default function GamePage() {
 
                 {/* Action Buttons */}
                 <div className="mt-6 flex gap-4 justify-center">
-                    {isDemoMode ? (
+                    {isDemoMode && (
                         <button
                             onClick={localGame.reset}
                             className="px-6 py-3 bg-gray-700 text-white rounded-lg hover:bg-gray-600 font-semibold transition-colors"
                         >
                             Reset Game
                         </button>
-                    ) : (
-                        sessionConfig.myPlayerNumber === '1' && !gameState.winner && !gameState.is_draw && (
-                            <button
-                                onClick={handleCopyLink}
-                                className="px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 font-semibold transition-colors"
-                            >
-                                {copySuccess ? 'Link Copied!' : 'Copy Link for Player 2'}
-                            </button>
-                        )
                     )}
                 </div>
             </div>

@@ -7,3 +7,19 @@ body {
 #root {
     @apply min-h-screen;
 }
+
+@keyframes coin-drop {
+    0% {
+        transform: translateY(-200%);
+    }
+    80% {
+        transform: translateY(10%);
+    }
+    100% {
+        transform: translateY(0);
+    }
+}
+
+.coin-drop {
+    animation: coin-drop 0.3s ease-out;
+}

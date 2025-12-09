@@ -5,6 +5,8 @@ export type Board = Player[][];
 export interface PlayerInfo {
     id: string;
     name: string;
+    discriminator: string;
+    pfpUrl: string;
 }
 
 export interface GameState {

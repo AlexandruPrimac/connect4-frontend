@@ -1,13 +1,27 @@
 import { apiGet, apiPost } from "./api";
 import type { GameState } from "../types/game";
 
+export interface PlayerData {
+    playerId: string;
+    playerUrl: string;
+    playerName: string;
+    discriminator: string;
+    pfpUrl: string;
+}
+
 export interface CreateGameRequest {
-    session_id?: string;
-    player_1_id: string;
-    player_2_id: string;
-    player_1_name: string;
-    player_2_name: string;
-    platform_game_id?: string;
+    players: PlayerData[];
+}
+
+interface ApiPlayer {
+    playerId: string;
+    playerName: string;
+    side: string;
+    playerType: string;
+    discriminator: string;
+    pfpUrl: string;
+    wins: number;
+    gamesPlayed: number;
 }
 
 interface ApiGameResponse {
@@ -19,10 +33,15 @@ interface ApiGameResponse {
     last_move: number | null;
     valid_moves: number[];
     move_count: number;
+    players?: ApiPlayer[];
 }
 
 // Transform API response to GameState
 function transformGameResponse(game: ApiGameResponse): GameState {
+    // Find players by side
+    const player1Data = game.players?.find(p => p.side === "1");
+    const player2Data = game.players?.find(p => p.side === "2");
+
     return {
         game_id: game.game_id,
         board: game.board as (0 | 1 | 2)[][],
@@ -35,13 +54,27 @@ function transformGameResponse(game: ApiGameResponse): GameState {
             : game.is_draw
                 ? "It's a draw!"
                 : `Player ${game.current_player}'s turn`,
-        player_1: {
+        player_1: player1Data ? {
+            id: player1Data.playerId,
+            name: player1Data.playerName,
+            discriminator: player1Data.discriminator,
+            pfpUrl: player1Data.pfpUrl
+        } : {
             id: "player-1",
-            name: "Player 1"
+            name: "Player 1",
+            discriminator: "0000",
+            pfpUrl: ""
         },
-        player_2: {
+        player_2: player2Data ? {
+            id: player2Data.playerId,
+            name: player2Data.playerName,
+            discriminator: player2Data.discriminator,
+            pfpUrl: player2Data.pfpUrl
+        } : {
             id: "player-2",
-            name: "Player 2"
+            name: "Player 2",
+            discriminator: "0000",
+            pfpUrl: ""
         }
     };
 }

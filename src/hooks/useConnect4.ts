@@ -91,10 +91,15 @@ export function useConnect4() {
     const createGame = useCallback(async (player1Name: string, player2Name: string) => {
         try {
             const request: CreateGameRequest = {
-                player_1_id: `player-${Date.now()}-1`,
-                player_2_id: `player-${Date.now()}-2`,
-                player_1_name: player1Name || 'Player 1',
-                player_2_name: player2Name || 'Player 2'
+                players: [
+                    {
+                        playerId: `player-${Date.now()}-1`,
+                        playerUrl: window.location.origin + `/game/`,
+                        playerName: player1Name || 'Player 1',
+                        discriminator: '0001',
+                        pfpUrl: ''
+                    }
+                ]
             };
 
             const state = await gameService.createGame(request);
@@ -110,31 +115,6 @@ export function useConnect4() {
         }
     }, []);
 
-    // Auto-create game if platform context is available
-    const autoCreateGame = useCallback(async () => {
-        if (!sessionConfig.gameId || !sessionConfig.platformGameId) return;
-
-        const myPlayerNumber = sessionConfig.myPlayerNumber || '1';
-
-        const request: CreateGameRequest = {
-            session_id: sessionConfig.gameId,
-            player_1_id: myPlayerNumber === '1' ? (sessionConfig.myPlatformPlayerId || 'player-1') : 'waiting-for-player-1',
-            player_2_id: myPlayerNumber === '2' ? (sessionConfig.myPlatformPlayerId || 'player-2') : 'waiting-for-player-2',
-            player_1_name: myPlayerNumber === '1' ? (sessionConfig.myPlayerName || 'Player 1') : 'Player 1',
-            player_2_name: myPlayerNumber === '2' ? (sessionConfig.myPlayerName || 'Player 2') : 'Player 2',
-            platform_game_id: sessionConfig.platformGameId
-        };
-
-        try {
-            const state = await gameService.createGame(request);
-            setGameState(state);
-            setError(null);
-        } catch (err) {
-            const errorMessage = err instanceof Error ? err.message : 'Failed to auto-create game';
-            setError(errorMessage);
-            throw err;
-        }
-    }, [sessionConfig]);
 
     // Initialize game on mount
     useEffect(() => {
@@ -148,25 +128,13 @@ export function useConnect4() {
                 await fetchGameState();
                 setLoading(false);
             } catch (err) {
-                console.log('Game not found, attempting to auto-create...');
-
-                if (sessionConfig.platformGameId && sessionConfig.myPlatformPlayerId) {
-                    try {
-                        await autoCreateGame();
-                        setLoading(false);
-                    } catch (createErr) {
-                        setError('Failed to create game');
-                        setLoading(false);
-                    }
-                } else {
-                    setError('Game not found');
-                    setLoading(false);
-                }
+                setError('Game not found');
+                setLoading(false);
             }
         };
 
         initializeGame();
-    }, [sessionConfig.gameId, fetchGameState, autoCreateGame, sessionConfig.platformGameId, sessionConfig.myPlatformPlayerId]);
+    }, [sessionConfig.gameId, fetchGameState]);
 
     // Setup polling for game updates
     const { stopPolling } = usePolling(fetchGameState, {
