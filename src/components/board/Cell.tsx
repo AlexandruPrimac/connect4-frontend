@@ -1,9 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-export default function Cell({
-                                 value,
-                                 isLastMove
-                             }: {
+export default function Cell({value, isLastMove}: {
     value: number;
     isLastMove?: boolean;
 }) {
@@ -13,6 +10,7 @@ export default function Cell({
     useEffect(() => {
         // Trigger falling animation when a new piece appears (0 → 1 or 2)
         if (previousValue.current === 0 && value !== 0) {
+            // eslint-disable-next-line react-hooks/set-state-in-effect
             setIsDropping(true);
 
             const timeout = setTimeout(() => {

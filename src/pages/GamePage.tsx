@@ -184,7 +184,11 @@ export default function GamePage() {
 
                     {/* Board */}
                     <div className="order-3 lg:order-2">
-                        <Board board={gameState.board} onColumnClick={handleColumnClick} />
+                        <Board
+                            board={gameState.board}
+                            lastMove={gameState.lastMove}
+                            onColumnClick={handleColumnClick}
+                        />
                     </div>
 
                     {/* Player 2 Profile */}

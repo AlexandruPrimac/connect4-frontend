@@ -24,13 +24,18 @@ interface ApiPlayer {
     gamesPlayed: number;
 }
 
+interface ApiLastMove {
+    row: number;
+    col: number;
+}
+
 interface ApiGameResponse {
     game_id: string;
     board: number[][];
     current_player: 1 | 2;
     winner: 1 | 2 | null;
     is_draw: boolean;
-    last_move: number | null;
+    last_move: ApiLastMove | null;
     valid_moves: number[];
     move_count: number;
     players?: ApiPlayer[];
@@ -54,6 +59,12 @@ function transformGameResponse(game: ApiGameResponse): GameState {
             : game.is_draw
                 ? "It's a draw!"
                 : `Player ${game.current_player}'s turn`,
+        lastMove: game.last_move
+            ? {
+                row: game.last_move.row,
+                col: game.last_move.col,
+            }
+            : null,
         player_1: player1Data ? {
             id: player1Data.playerId,
             name: player1Data.playerName,

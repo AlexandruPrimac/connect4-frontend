@@ -9,6 +9,11 @@ export interface PlayerInfo {
     pfpUrl: string;
 }
 
+export interface LastMove {
+    row: number;
+    col: number;
+}
+
 export interface GameState {
     game_id: string;
     board: Board;
@@ -20,4 +25,5 @@ export interface GameState {
     player_2: PlayerInfo;
     valid_moves: number[];
     platform_game_id?: string;
+    lastMove: LastMove | null;
 }

@@ -1,11 +1,15 @@
 import Column from "./Column";
-import type {Player} from "../../types/game";
+import type { Player } from "../../types/game";
+
+type LastMove = { row: number; col: number } | null;
 
 export default function Board({
                                   board,
+                                  lastMove,
                                   onColumnClick
                               }: {
     board: Player[][];
+    lastMove?: LastMove;
     onColumnClick: (col: number) => void;
 }) {
     return (
@@ -14,6 +18,8 @@ export default function Board({
                 <Column
                     key={colIndex}
                     column={board.map(row => row[colIndex])}
+                    columnIndex={colIndex}
+                    lastMove={lastMove}
                     onClick={() => onColumnClick(colIndex)}
                 />
             ))}
