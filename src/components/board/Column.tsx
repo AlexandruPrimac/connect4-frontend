@@ -1,11 +1,12 @@
 import { useState } from "react";
 import Cell from "./Cell";
-import type { Player, LastMove } from "../../types/game";
+import type { Player, LastMove, WinningPosition } from "../../types/game";
 
 interface ColumnProps {
     column: Player[];
     columnIndex: number;
     lastMove: LastMove | null;
+    winningPositions: WinningPosition[] | null;
     currentPlayer: 1 | 2;
     onClick: () => void;
 }
@@ -14,6 +15,7 @@ export default function Column({
                                    column,
                                    columnIndex,
                                    lastMove,
+                                   winningPositions,
                                    currentPlayer,
                                    onClick,
                                }: ColumnProps) {
@@ -21,14 +23,13 @@ export default function Column({
     const numRows = column.length;
 
     const handleMouseEnter = () => {
-        // find lowest empty cell from bottom
         for (let i = numRows - 1; i >= 0; i--) {
             if (column[i] === 0) {
                 setHoverRowIndex(i);
                 return;
             }
         }
-        setHoverRowIndex(null); // column full
+        setHoverRowIndex(null);
     };
 
     const handleMouseLeave = () => {
@@ -43,13 +44,21 @@ export default function Column({
             onMouseLeave={handleMouseLeave}
         >
             {column.map((player, rowIndexFromTop) => {
+                // backend: row 0 = bottom, UI: 0 = top
                 const uiRowForLastMove =
-                    lastMove && (numRows - 1 - lastMove.row);
+                    lastMove != null ? numRows - 1 - lastMove.row : null;
 
                 const isLastMove =
                     lastMove !== null &&
                     lastMove.col === columnIndex &&
                     uiRowForLastMove === rowIndexFromTop;
+
+                const isWinningCell =
+                    winningPositions != null &&
+                    winningPositions.some(pos => {
+                        const uiRow = numRows - 1 - pos.row;
+                        return pos.col === columnIndex && uiRow === rowIndexFromTop;
+                    });
 
                 const previewValue: Player | null =
                     hoverRowIndex === rowIndexFromTop && player === 0
@@ -61,6 +70,7 @@ export default function Column({
                         key={rowIndexFromTop}
                         value={player}
                         isLastMove={isLastMove}
+                        isWinningCell={isWinningCell}
                         previewValue={previewValue}
                     />
                 );

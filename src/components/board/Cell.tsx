@@ -2,12 +2,18 @@ import { useEffect, useRef, useState } from "react";
 import type { Player } from "../../types/game";
 
 interface CellProps {
-    value: Player;               // 0 | 1 | 2
+    value: Player;
     isLastMove?: boolean;
-    previewValue?: Player | null; // which player would play here (for hover preview)
+    isWinningCell?: boolean;
+    previewValue?: Player | null;
 }
 
-export default function Cell({ value, isLastMove, previewValue }: CellProps) {
+export default function Cell({
+                                 value,
+                                 isLastMove,
+                                 isWinningCell,
+                                 previewValue,
+                             }: CellProps) {
     const [isDropping, setIsDropping] = useState(false);
     const previousValue = useRef(value);
 
@@ -44,12 +50,19 @@ export default function Cell({ value, isLastMove, previewValue }: CellProps) {
         colorClasses = "bg-gray-700 shadow-inner";
     }
 
+    let ringClasses = "";
+    if (isWinningCell) {
+        ringClasses = "ring-4 ring-emerald-400 animate-pulse";
+    } else if (isLastMove) {
+        ringClasses = "ring-4 ring-white/80";
+    }
+
     return (
         <div
             className={`w-16 h-16 rounded-full transition-all duration-300
                 ${colorClasses}
                 ${isDropping ? "coin-drop" : ""}
-                ${isLastMove ? "ring-4 ring-white/80" : ""}
+                ${ringClasses}
             `}
         />
     );

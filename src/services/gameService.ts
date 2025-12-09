@@ -29,6 +29,11 @@ interface ApiLastMove {
     col: number;
 }
 
+interface ApiWinningPosition {
+    row: number;
+    col: number;
+}
+
 interface ApiGameResponse {
     game_id: string;
     board: number[][];
@@ -36,14 +41,14 @@ interface ApiGameResponse {
     winner: 1 | 2 | null;
     is_draw: boolean;
     last_move: ApiLastMove | null;
+    winning_positions?: ApiWinningPosition[] | null;
     valid_moves: number[];
     move_count: number;
     players?: ApiPlayer[];
 }
 
-// Transform API response to GameState
+
 function transformGameResponse(game: ApiGameResponse): GameState {
-    // Find players by side
     const player1Data = game.players?.find(p => p.side === "1");
     const player2Data = game.players?.find(p => p.side === "2");
 
@@ -59,34 +64,44 @@ function transformGameResponse(game: ApiGameResponse): GameState {
             : game.is_draw
                 ? "It's a draw!"
                 : `Player ${game.current_player}'s turn`,
+
         lastMove: game.last_move
-            ? {
-                row: game.last_move.row,
-                col: game.last_move.col,
-            }
+            ? { row: game.last_move.row, col: game.last_move.col }
             : null,
-        player_1: player1Data ? {
-            id: player1Data.playerId,
-            name: player1Data.playerName,
-            discriminator: player1Data.discriminator,
-            pfpUrl: player1Data.pfpUrl
-        } : {
-            id: "player-1",
-            name: "Player 1",
-            discriminator: "0000",
-            pfpUrl: ""
-        },
-        player_2: player2Data ? {
-            id: player2Data.playerId,
-            name: player2Data.playerName,
-            discriminator: player2Data.discriminator,
-            pfpUrl: player2Data.pfpUrl
-        } : {
-            id: "player-2",
-            name: "Player 2",
-            discriminator: "0000",
-            pfpUrl: ""
-        }
+
+        winningPositions: game.winning_positions
+            ? game.winning_positions.map(pos => ({
+                row: pos.row,
+                col: pos.col,
+            }))
+            : null,
+
+        player_1: player1Data
+            ? {
+                id: player1Data.playerId,
+                name: player1Data.playerName,
+                discriminator: player1Data.discriminator,
+                pfpUrl: player1Data.pfpUrl,
+            }
+            : {
+                id: "player-1",
+                name: "Player 1",
+                discriminator: "0000",
+                pfpUrl: "",
+            },
+        player_2: player2Data
+            ? {
+                id: player2Data.playerId,
+                name: player2Data.playerName,
+                discriminator: player2Data.discriminator,
+                pfpUrl: player2Data.pfpUrl,
+            }
+            : {
+                id: "player-2",
+                name: "Player 2",
+                discriminator: "0000",
+                pfpUrl: "",
+            },
     };
 }
 

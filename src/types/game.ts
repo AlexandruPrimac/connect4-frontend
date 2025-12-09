@@ -14,6 +14,11 @@ export interface LastMove {
     col: number;
 }
 
+export interface WinningPosition {
+    row: number;
+    col: number;
+}
+
 export interface GameState {
     game_id: string;
     board: Board;
@@ -26,4 +31,5 @@ export interface GameState {
     valid_moves: number[];
     platform_game_id?: string;
     lastMove: LastMove | null;
+    winningPositions?: WinningPosition[] | null;   // 👈 NEW
 }

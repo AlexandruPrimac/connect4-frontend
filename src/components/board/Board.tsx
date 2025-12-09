@@ -1,10 +1,16 @@
 import Column from "./Column";
-import type { Player, Board as BoardType, LastMove } from "../../types/game";
+import type {
+    Player,
+    Board as BoardType,
+    LastMove,
+    WinningPosition,
+} from "../../types/game";
 
 interface BoardProps {
     board: BoardType;
     lastMove: LastMove | null;
     currentPlayer: 1 | 2;
+    winningPositions: WinningPosition[] | null;
     onColumnClick: (col: number) => void;
 }
 
@@ -12,6 +18,7 @@ export default function Board({
                                   board,
                                   lastMove,
                                   currentPlayer,
+                                  winningPositions,
                                   onColumnClick,
                               }: BoardProps) {
     return (
@@ -19,9 +26,10 @@ export default function Board({
             {board[0].map((_, colIndex) => (
                 <Column
                     key={colIndex}
-                    column={board.map((row) => row[colIndex]) as Player[]}
+                    column={board.map(row => row[colIndex]) as Player[]}
                     columnIndex={colIndex}
                     lastMove={lastMove}
+                    winningPositions={winningPositions}
                     currentPlayer={currentPlayer}
                     onClick={() => onColumnClick(colIndex)}
                 />
