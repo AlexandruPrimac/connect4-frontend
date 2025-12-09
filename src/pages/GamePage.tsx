@@ -145,6 +145,8 @@ export default function GamePage() {
     const isPlayer1You = sessionConfig.myPlayerNumber === '1';
     const isPlayer2You = sessionConfig.myPlayerNumber === '2';
 
+    const gameSummaryUrl = `http://localhost:5173/game-summary/${gameState.game_id}`;
+
     return (
         <div className="min-h-screen bg-gray-900 py-8 px-4">
             {isDemoMode && (
@@ -223,15 +225,25 @@ export default function GamePage() {
 
                 {/* Action Buttons */}
                 <div className="mt-6 flex gap-4 justify-center">
-                    {isDemoMode && (
+                    {isDemoMode ? (
                         <button
                             onClick={localGame.reset}
                             className="px-6 py-3 bg-gray-700 text-white rounded-lg hover:bg-gray-600 font-semibold transition-colors"
                         >
                             Reset Game
                         </button>
+                    ) : (
+                        (gameState.winner || gameState.is_draw) && (
+                            <a
+                                href={gameSummaryUrl}
+                                className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-semibold transition-colors"
+                            >
+                                Return to platform
+                            </a>
+                        )
                     )}
                 </div>
+
             </div>
         </div>
     );
