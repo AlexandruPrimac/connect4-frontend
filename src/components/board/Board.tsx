@@ -1,25 +1,28 @@
 import Column from "./Column";
-import type { Player } from "../../types/game";
+import type { Player, Board as BoardType, LastMove } from "../../types/game";
 
-type LastMove = { row: number; col: number } | null;
+interface BoardProps {
+    board: BoardType;
+    lastMove: LastMove | null;
+    currentPlayer: 1 | 2;
+    onColumnClick: (col: number) => void;
+}
 
 export default function Board({
                                   board,
                                   lastMove,
-                                  onColumnClick
-                              }: {
-    board: Player[][];
-    lastMove?: LastMove;
-    onColumnClick: (col: number) => void;
-}) {
+                                  currentPlayer,
+                                  onColumnClick,
+                              }: BoardProps) {
     return (
         <div className="grid grid-cols-7 bg-gradient-to-b from-blue-700 to-blue-800 gap-4 p-6 rounded-2xl shadow-2xl border-4 border-blue-900">
             {board[0].map((_, colIndex) => (
                 <Column
                     key={colIndex}
-                    column={board.map(row => row[colIndex])}
+                    column={board.map((row) => row[colIndex]) as Player[]}
                     columnIndex={colIndex}
                     lastMove={lastMove}
+                    currentPlayer={currentPlayer}
                     onClick={() => onColumnClick(colIndex)}
                 />
             ))}

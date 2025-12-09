@@ -187,6 +187,7 @@ export default function GamePage() {
                         <Board
                             board={gameState.board}
                             lastMove={gameState.lastMove}
+                            currentPlayer={gameState.current_player}
                             onColumnClick={handleColumnClick}
                         />
                     </div>
