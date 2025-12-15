@@ -1,12 +1,14 @@
 import { useState, useCallback } from "react";
 import type { GameState, Board, Player } from "../types/game";
 import { createEmptyBoard } from "../utils/createEmptyBoard";
+import { useTimer } from "./useTimer";
 
 export function useLocalGame() {
     const [board, setBoard] = useState<Board>(createEmptyBoard());
     const [currentPlayer, setCurrentPlayer] = useState<1 | 2>(1);
     const [winner, setWinner] = useState<1 | 2 | null>(null);
     const [isDraw, setIsDraw] = useState(false);
+    const { elapsedSeconds, stopTimer, resetTimer } = useTimer(true, 'demo-game');
 
     const checkWinner = useCallback((board: Board, row: number, col: number, player: Player): boolean => {
         const directions = [
@@ -61,12 +63,14 @@ export function useLocalGame() {
                 // Check for winner
                 if (checkWinner(newBoard, row, column, currentPlayer)) {
                     setWinner(currentPlayer);
+                    stopTimer();
                     return;
                 }
 
                 // Check for draw
                 if (checkDraw(newBoard)) {
                     setIsDraw(true);
+                    stopTimer();
                     return;
                 }
 
@@ -75,14 +79,15 @@ export function useLocalGame() {
                 return;
             }
         }
-    }, [board, currentPlayer, winner, isDraw, checkWinner, checkDraw]);
+    }, [board, currentPlayer, winner, isDraw, checkWinner, checkDraw, stopTimer]);
 
     const reset = useCallback(() => {
         setBoard(createEmptyBoard());
         setWinner(null);
         setIsDraw(false);
         setCurrentPlayer(1);
-    }, []);
+        resetTimer();
+    }, [resetTimer]);
 
     const getStatusText = useCallback(() => {
         if (winner) {
@@ -115,6 +120,7 @@ export function useLocalGame() {
         gameState,
         makeMove,
         reset,
-        isGameOver: winner !== null || isDraw
+        isGameOver: winner !== null || isDraw,
+        elapsedSeconds
     };
 }
