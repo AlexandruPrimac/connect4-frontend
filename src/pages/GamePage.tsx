@@ -36,7 +36,7 @@ export default function GamePage() {
             isMyTurn: true,
             statusText: localGame.gameState.status,
             makeMove: async (col: number) => localGame.makeMove(col),
-            createGame: async () => {},
+            createGame: async (_player1Name: string, _player2Name: string) => {},
             elapsedSeconds: localGame.elapsedSeconds
         }
         : backendGame;
@@ -199,7 +199,7 @@ export default function GamePage() {
                     <div className="order-3 lg:order-2">
                         <Board
                             board={gameState.board}
-                            lastMove={gameState.lastMove}
+                            lastMove={gameState.lastMove ?? null}
                             currentPlayer={gameState.current_player}
                             winningPositions={gameState.winningPositions ?? null}
                             onColumnClick={handleColumnClick}

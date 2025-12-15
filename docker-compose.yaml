@@ -1,0 +1,9 @@
+services:
+  frontend:
+    container_name: connect4-frontend
+    build:
+      context: .
+      args:
+        VITE_API_URL: http://localhost:8000
+    ports:
+      - "8001:8001"

@@ -10,7 +10,8 @@ export function usePolling(
     { interval = 2000, enabled = true }: UsePollingOptions = {}
 ) {
     const savedCallback = useRef(callback);
-    const intervalIdRef = useRef<NodeJS.Timeout | null>(null);
+    const intervalIdRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
 
     // Update callback ref when it changes
     useEffect(() => {

@@ -30,6 +30,6 @@ export interface GameState {
     player_2: PlayerInfo;
     valid_moves: number[];
     platform_game_id?: string;
-    lastMove: LastMove | null;
-    winningPositions?: WinningPosition[] | null;   // 👈 NEW
+    lastMove?: LastMove | null;
+    winningPositions?: WinningPosition[] | null;
 }

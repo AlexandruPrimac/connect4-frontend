@@ -10,7 +10,8 @@ export function useConnect4() {
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
     const [sessionConfig] = useState(() => parseSessionFromUrl());
-    const { elapsedSeconds, startTimer, stopTimer } = useTimer(false, sessionConfig.gameId);
+    const { elapsedSeconds, startTimer, stopTimer } = useTimer(false, sessionConfig.gameId ?? undefined);
+
 
     // Check if game is over
     const isGameOver = useCallback(() => {
@@ -90,7 +91,7 @@ export function useConnect4() {
     }, [sessionConfig.gameId, isMyTurn]);
 
     // Create a new game
-    const createGame = useCallback(async (player1Name: string, player2Name: string) => {
+    const createGame = useCallback(async (player1Name: string) => {
         try {
             const request: CreateGameRequest = {
                 players: [
@@ -130,6 +131,7 @@ export function useConnect4() {
                 await fetchGameState();
                 startTimer();
                 setLoading(false);
+                // eslint-disable-next-line @typescript-eslint/no-unused-vars
             } catch (err) {
                 setError('Game not found');
                 setLoading(false);

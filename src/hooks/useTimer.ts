@@ -9,7 +9,7 @@ interface UseTimerReturn {
 
 export function useTimer(autoStart: boolean = false, storageKey?: string): UseTimerReturn {
     const [elapsedSeconds, setElapsedSeconds] = useState(0);
-    const intervalRef = useRef<NodeJS.Timeout | null>(null);
+    const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
     const startTimeRef = useRef<number | null>(null);
 
     // Helper to get localStorage key
