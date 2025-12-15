@@ -1,5 +1,6 @@
 import Board from "../components/board/Board";
 import PlayerProfile from "../components/PlayerProfile";
+import GameTimer from "../components/GameTimer";
 import { useConnect4 } from "../hooks/useConnect4";
 import { useLocalGame } from "../hooks/useLocalGame";
 import { useState, useMemo } from "react";
@@ -24,7 +25,8 @@ export default function GamePage() {
         isMyTurn,
         statusText,
         makeMove,
-        createGame
+        createGame,
+        elapsedSeconds
     } = isDemoMode
         ? {
             gameState: localGame.gameState,
@@ -34,7 +36,8 @@ export default function GamePage() {
             isMyTurn: true,
             statusText: localGame.gameState.status,
             makeMove: async (col: number) => localGame.makeMove(col),
-            createGame: async () => {}
+            createGame: async () => {},
+            elapsedSeconds: localGame.elapsedSeconds
         }
         : backendGame;
 
@@ -163,6 +166,14 @@ export default function GamePage() {
                         <p className="text-gray-400 text-sm">Game ID: {sessionConfig.gameId}</p>
                     )}
                 </div>
+
+                {/* Timer */}
+                {gameState && (
+                    <GameTimer
+                        elapsedSeconds={elapsedSeconds}
+                        isGameOver={gameState.winner !== null || gameState.is_draw}
+                    />
+                )}
 
                 {error && (
                     <div className="mb-4 bg-red-900 border border-red-600 text-red-200 px-4 py-3 rounded max-w-4xl mx-auto">

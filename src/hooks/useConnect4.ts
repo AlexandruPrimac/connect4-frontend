@@ -3,12 +3,14 @@ import type { GameState } from "../types/game";
 import { gameService, type CreateGameRequest } from "../services/gameService";
 import { usePolling } from "./usePolling";
 import { parseSessionFromUrl, getPlayerColor } from "../utils/sessionConfig";
+import { useTimer } from "./useTimer";
 
 export function useConnect4() {
     const [gameState, setGameState] = useState<GameState | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
     const [sessionConfig] = useState(() => parseSessionFromUrl());
+    const { elapsedSeconds, startTimer, stopTimer } = useTimer(false, sessionConfig.gameId);
 
     // Check if game is over
     const isGameOver = useCallback(() => {
@@ -126,6 +128,7 @@ export function useConnect4() {
 
             try {
                 await fetchGameState();
+                startTimer();
                 setLoading(false);
             } catch (err) {
                 setError('Game not found');
@@ -134,7 +137,7 @@ export function useConnect4() {
         };
 
         initializeGame();
-    }, [sessionConfig.gameId, fetchGameState]);
+    }, [sessionConfig.gameId, fetchGameState, startTimer]);
 
     // Setup polling for game updates
     const { stopPolling } = usePolling(fetchGameState, {
@@ -146,8 +149,9 @@ export function useConnect4() {
     useEffect(() => {
         if (isGameOver()) {
             stopPolling();
+            stopTimer();
         }
-    }, [isGameOver, stopPolling]);
+    }, [isGameOver, stopPolling, stopTimer]);
 
     return {
         gameState,
@@ -158,6 +162,7 @@ export function useConnect4() {
         isGameOver: isGameOver(),
         statusText: getStatusText(),
         makeMove,
-        createGame
+        createGame,
+        elapsedSeconds
     };
 }
