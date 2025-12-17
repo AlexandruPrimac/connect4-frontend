@@ -9,7 +9,7 @@ export default defineConfig({
     strictPort: true,
     proxy: {
       '/games': {
-        target: 'http://localhost:8000',
+        target: 'http://localhost:6969',
         changeOrigin: true,
       },
     },

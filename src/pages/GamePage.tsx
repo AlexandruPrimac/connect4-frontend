@@ -148,7 +148,7 @@ export default function GamePage() {
     const isPlayer1You = sessionConfig.myPlayerNumber === '1';
     const isPlayer2You = sessionConfig.myPlayerNumber === '2';
 
-    const gameSummaryUrl = `http://localhost:5173/game-summary/${gameState.game_id}`;
+    const gameSummaryUrl = `${import.meta.env.VITE_FRONTEND_URL || window.location.origin}/game-summary/${gameState.game_id}`;
 
     return (
         <div className="min-h-screen bg-gray-900 py-8 px-4">
