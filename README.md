@@ -1,73 +1,129 @@
-# React + TypeScript + Vite
+# Bandit Game - Platform Core Frontend - Team 1
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + TypeScript + Vite + Tailwind frontend for the **BanditGames** platform.
 
-Currently, two official plugins are available:
+**Note:** This is the frontend for the Connect 4 Python game.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Tech stack
 
-## React Compiler
+- React 19
+- TypeScript
+- Vite
+- React Router
+- TanStack React Query
+- Tailwind CSS
+- Keycloak (`keycloak-js`)
+- STOMP over WebSocket (`@stomp/stompjs`)
+- Sonner (toasts)
+- Framer Motion
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+---
 
-## Expanding the ESLint configuration
+## Features (high level)
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- **Authentication** via Keycloak (SSO) + role-based UI
+- **Store**: browse games, filters/search, add to basket
+- **Basket & checkout**: basket persisted in `localStorage`, creates checkout session via backend
+- **Library**: show owned games, favorites, stats sidebar, game modal
+- **Social**: friend search + requests + friends list
+- **Lobby**: create/join lobby, select AI difficulty or multiplayer, realtime state via WS, redirects into the game when
+  ready
+- **Stats**: aggregated player stats + match/game summary pages
+- **Developer dashboard**: register games, view your registered games
+- **Admin dashboard**: manage all registered games (approve/disable)
+- **Chatbot**: floating assistant button (optional backend)
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+---
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## Prerequisites
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- Node.js (recommended: **v22** to match the Docker build image)
+- A running Keycloak instance configured for this platform
+- A running Platform Core Backend
+- (Optional) a running chatbot service
+
+---
+
+## Environment variables
+
+Vite reads environment variables from `.env.*` files and exposes only variables prefixed with `VITE_`.
+
+Start from `.env.example` and create a local file (recommended) called `.env.local`.
+
+Required:
+
+- `VITE_API_URL`
+- `VITE_KC_URL`
+- `VITE_KC_REALM`
+- `VITE_KC_CLIENT_ID`
+- `VITE_WS_URL`
+
+Optional:
+
+- `VITE_CHATBOT_URL`
+
+Example (`.env.local`):
+
+```
+VITE_API_URL=http://localhost:6969
+VITE_WS_URL=ws://localhost:6969/ws
+
+VITE_KC_URL=http://localhost:8180
+VITE_KC_REALM=platform-core
+VITE_KC_CLIENT_ID=react-client
+
+VITE_CHATBOT_URL=http://localhost:8002
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Notes:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+- **REST API** base URL is taken from `VITE_API_URL` (fallback: `http://localhost:6969`).
+- **WebSocket** URL is taken from `VITE_WS_URL` (no fallback; the lobby hook logs an error if missing).
+- **Keycloak** config is taken from the `VITE_KC_*` variables.
+- `VITE_BACKEND_URL` exists in `.env.example` but the code uses `VITE_API_URL` for REST calls.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+---
+
+## Local development
+
+Install dependencies:
+
+```bash
+npm install
 ```
+
+Start dev server:
+
+```bash
+npm run dev
+```
+
+By default Vite serves on `http://localhost:5173`.
+
+## Docker
+
+A multi-stage Docker build is provided:
+
+- Stage 1: build the Vite app
+- Stage 2: serve static files via nginx
+
+---
+
+## App structure
+
+Key folders in `src/`:
+
+- `pages/`
+    - Route-level pages (Store, Library, Lobby, Profile, Admin/Dev dashboards, etc.)
+- `components/`
+    - UI components grouped by feature (store, lobby, library, profile, etc.)
+- `services/`
+    - HTTP clients and API wrappers
+    - `api.ts` defines Axios instances and attaches Keycloak tokens
+- `hooks/`
+    - React Query hooks and feature hooks (store, library, lobby websocket)
+- `context/`
+    - `security/` Keycloak integration + derived role flags
+    - `basket/` basket persistence and lifecycle
+- `model/`
+    - Shared TypeScript types used across components/services
